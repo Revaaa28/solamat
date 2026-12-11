@@ -59,6 +59,9 @@ const rpcSubs = createSolanaRpcSubscriptions(RPC_URL.replace("https://", "wss://
 const sendAndConfirm = sendAndConfirmTransactionFactory({ rpc, rpcSubscriptions: rpcSubs });
 
 async function keeperSigner() {
+  if (process.env.KEEPER_SECRET_JSON) {
+    return createKeyPairSignerFromBytes(Uint8Array.from(JSON.parse(process.env.KEEPER_SECRET_JSON)));
+  }
   const path = process.env.KEEPER_KEYPAIR || new URL("../keeper.json", import.meta.url).pathname;
   const secret = Uint8Array.from(JSON.parse(readFileSync(path, "utf8")));
   return createKeyPairSignerFromBytes(secret);
@@ -122,6 +125,12 @@ async function tick() {
     }
   }
   if (changed) saveRegistry(policies);
+}
+
+export function startAgent() {
+  const run = () => tick().catch((e) => console.error("tick error:", e.message));
+  run();
+  return setInterval(run, POLL_MS);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

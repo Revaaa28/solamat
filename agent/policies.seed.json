@@ -1,0 +1,33 @@
+[
+  {
+    "buyer": "8ryDNVJCMYfhxf2fjoLXwGgcAySwX7TFfJisu1p51Fmw",
+    "pool": "HhajsxbnaDospA7v4TNdbfCPyNKDiroxM3dMiP8Sh8kn",
+    "poolName": "Devnet proof pool",
+    "coverSol": 0.5,
+    "windowMinutes": 60,
+    "reserveDropPct": 80,
+    "priceDropPct": 70,
+    "baselineReserveUsd": 0,
+    "baselinePriceUsd": 0,
+    "startedAtMs": 0,
+    "buyTx": "5sTtVscJXYwKZ5b3HrsoJYQFE8S5Zb6fKBHyU3NZtvhZ6R9nFHoifesTGPkFnFAgYSQi1H7wziKzCXZiJRqLxZdU",
+    "claimTx": "34WKfuDDq4w7P3SMy6Lsd8SZgVwTu8mctYwMkhzFqcT87emXjkrhV84HH1BW6i8UigRrnz5Cc3pTQwjtmcrLuBXi",
+    "status": "claimed",
+    "registeredAt": "2026-12-11T10:52:00Z"
+  },
+  {
+    "buyer": "8ryDNVJCMYfhxf2fjoLXwGgcAySwX7TFfJisu1p51Fmw",
+    "pool": "A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq",
+    "poolName": "Punch / SOL",
+    "coverSol": 0.5,
+    "windowMinutes": 1440,
+    "reserveDropPct": 80,
+    "priceDropPct": 70,
+    "baselineReserveUsd": 479508.3603,
+    "baselinePriceUsd": 0.005233034987677512,
+    "startedAtMs": 1796986354783,
+    "buyTx": "57qB3EwdnRPojMTqNuEj5HSpaK4k1hoENWbEg9frbDJaJGGykBysH7QhYABGFMTWBwEEze2hvEoQGFnyEgBLuci8",
+    "status": "active",
+    "registeredAt": "2026-12-11T10:52:34.783Z"
+  }
+]

@@ -15,6 +15,10 @@ const PORT = Number(process.env.PORT || 8787);
 const RPC_URL = process.env.RPC_URL || "https://api.devnet.solana.com";
 const rpc = createSolanaRpc(RPC_URL);
 const REGISTRY = new URL("../agent/policies.json", import.meta.url);
+const SEED = new URL("../agent/policies.seed.json", import.meta.url);
+if (!existsSync(REGISTRY) && existsSync(SEED)) {
+  writeFileSync(REGISTRY, readFileSync(SEED));
+}
 const PAGE = new URL("./index.html", import.meta.url);
 
 async function cgGet(path) {
@@ -96,4 +100,11 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`SOLamat web on :${PORT} (rpc ${RPC_URL})`));
+server.listen(PORT, async () => {
+  console.log(`SOLamat web on :${PORT} (rpc ${RPC_URL})`);
+  if (process.env.RUN_AGENT === "1") {
+    const { startAgent } = await import("../agent/monitor.mjs");
+    startAgent();
+    console.log("monitoring agent running in-process");
+  }
+});
