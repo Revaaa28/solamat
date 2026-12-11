@@ -27,7 +27,17 @@ async function cgGet(path) {
     return JSON.parse(out);
   }
   const key = process.env.COINGECKO_API_KEY;
-  if (!key) throw new Error("COINGECKO_API_KEY not set");
+  if (!key) {
+    // Public GeckoTerminal tier (CoinGecko's onchain API) — same data shape,
+    // no key. The monitoring agent uses the Analyst key; the hosted demo
+    // stays keyless so no credential ever sits on a public host.
+    const gtPath = path.replace("/api/v3/onchain", "/api/v2");
+    const res = await fetch(`https://api.geckoterminal.com${gtPath}`, {
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) throw new Error(`GeckoTerminal ${res.status}`);
+    return res.json();
+  }
   const res = await fetch(`https://pro-api.coingecko.com${path}`, {
     headers: { "x-cg-pro-api-key": key, accept: "application/json" },
   });
