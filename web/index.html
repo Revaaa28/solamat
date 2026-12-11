@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOLamat — Rug cover that pays</title>
+<style>
+  :root{--bg:#0b1220;--card:#131c30;--line:#24314f;--text:#e8eef9;--muted:#93a4c3;--accent:#14f195;--accent2:#9945ff;--warn:#ffb020;--bad:#ff5470}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1d2b52 0,var(--bg) 55%);color:var(--text)}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{font-size:28px;font-weight:800;letter-spacing:-.5px}.logo span{color:var(--accent)}
+  .tag{color:var(--muted);margin-top:2px}
+  button{background:linear-gradient(90deg,var(--accent2),var(--accent));border:0;color:#06121f;font-weight:700;padding:11px 18px;border-radius:12px;cursor:pointer;font-size:15px}
+  button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .hero{margin:34px 0 8px}.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 12px}
+  .hero p{color:var(--muted);font-size:17px;max-width:720px;line-height:1.55}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:26px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .steps b{color:var(--accent)} .steps p{color:var(--muted);line-height:1.5;margin:8px 0 0}
+  h2{margin:34px 0 6px;font-size:22px}.sub{color:var(--muted);margin:0 0 16px}
+  .pool{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;margin-bottom:12px}
+  .pool .name{font-weight:700;font-size:17px}.pool .addr{color:var(--muted);font-size:12px;word-break:break-all}
+  .stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:6px}
+  .stats b{color:var(--text)} .up{color:var(--accent)} .down{color:var(--bad)}
+  .buybox{display:none;margin-top:14px;border-top:1px dashed var(--line);padding-top:14px}
+  .buybox.open{display:block}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+  label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+  input,select{background:#0d1628;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font-size:15px;width:150px}
+  .note{color:var(--muted);font-size:13px;line-height:1.5}
+  .attr{color:var(--muted);font-size:12px;margin-top:10px}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+  .pill.active{background:#123526;color:var(--accent)} .pill.claimed{background:#3a2b10;color:var(--warn)} .pill.expired{background:#2a2438;color:var(--muted)}
+  a{color:var(--accent)} .mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
+  footer{margin-top:44px;color:var(--muted);font-size:13px;line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="logo">SOL<span>amat</span></div>
+      <div class="tag" data-i18n="tag">Rug cover that pays. Automatically.</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="ghost" id="langBtn">Bahasa</button>
+      <button id="connectBtn" data-i18n="connect">Connect wallet</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1 data-i18n="h1">Buy a memecoin. If it rugs, you get paid — no claim form, no begging.</h1>
+    <p data-i18n="heroP">SOLamat is parametric rug insurance on Solana. You pay a small premium into an on-chain vault. A monitoring agent watches your pool through the CoinGecko API around the clock. If liquidity, price and sell pressure collapse together — a real rug, not a dip — the vault pays your cover straight to your wallet.</p>
+  </section>
+
+  <section class="steps">
+    <div class="card"><b>1.</b> <span data-i18n="s1t">Pick a pool, choose cover</span><p data-i18n="s1p">Premium is 10% of cover. Cover 0.5 SOL for 24 hours costs 0.05 SOL, paid into the vault program on Solana.</p></div>
+    <div class="card"><b>2.</b> <span data-i18n="s2t">Agent watches CoinGecko data</span><p data-i18n="s2p">Reserve, price and trade flow are checked every minute against the baseline captured when your policy started.</p></div>
+    <div class="card"><b>3.</b> <span data-i18n="s3t">Rug = automatic payout</span><p data-i18n="s3p">Reserve −80% AND price −70% AND sells dominating trades, all inside your window. All three, or no payout — a normal dump can't fake it.</p></div>
+  </section>
+
+  <h2 data-i18n="poolsH">Live Solana pools</h2>
+  <p class="sub" data-i18n="poolsSub">Trending right now. Cover any of them in one transaction.</p>
+  <div id="pools"><p class="note" data-i18n="loading">Loading live pools…</p></div>
+  <div class="attr">Data by CoinGecko API</div>
+
+  <h2 data-i18n="vaultH">The vault</h2>
+  <p class="sub" data-i18n="vaultSub">Premiums and reserves live in a Solana program vault — not a team's wallet.</p>
+  <div class="card" id="vault"><p class="note">…</p></div>
+
+  <h2 data-i18n="polH">Policies</h2>
+  <p class="sub" data-i18n="polSub">Every policy the agent is watching, and what happened to it.</p>
+  <div id="policies"><p class="note">…</p></div>
+
+  <footer>
+    <div>SOLamat — built for the Long Tail hackathon (Solana × CoinGecko API × Superteam). Running on Solana devnet.</div>
+    <div>Data by CoinGecko API · Not financial advice. Cover pays only on the compound rug trigger described above.</div>
+  </footer>
+</div>
+
+<script type="module">
+import { Connection, PublicKey, Transaction, TransactionInstruction, SystemProgram } from "https://esm.sh/@solana/web3.js@1.98.0";
+const $ = (s) => document.querySelector(s);
+const fmtUsd = (n) => "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
+const pct = (n) => n == null ? "—" : `<span class="${n >= 0 ? "up" : "down"}">${n >= 0 ? "+" : ""}${Number(n).toFixed(1)}%</span>`;
+let wallet = null, programId = null;
+
+const I18N = {
+  id: { tag:"Asuransi rug yang membayar. Otomatis.", connect:"Sambungkan wallet", h1:"Beli memecoin. Kalau rug, kamu dibayar — tanpa formulir klaim, tanpa mengemis.",
+    heroP:"SOLamat adalah asuransi rug parametrik di Solana. Kamu bayar premi kecil ke vault on-chain. Agen pemantau mengawasi pool-mu lewat CoinGecko API 24 jam. Kalau likuiditas, harga, dan tekanan jual runtuh bersamaan — rug beneran, bukan koreksi biasa — vault membayar cover langsung ke wallet-mu.",
+    s1t:"Pilih pool, tentukan cover", s1p:"Premi 10% dari cover. Cover 0,5 SOL selama 24 jam biayanya 0,05 SOL, masuk ke program vault di Solana.",
+    s2t:"Agen mengawasi data CoinGecko", s2p:"Reserve, harga, dan arus transaksi dicek tiap menit terhadap baseline saat polis dimulai.",
+    s3t:"Rug = dibayar otomatis", s3p:"Reserve −80% DAN harga −70% DAN jual mendominasi transaksi, semua di dalam jendela polismu. Harus ketiganya — dump biasa tidak bisa memalsukannya.",
+    poolsH:"Pool Solana live", poolsSub:"Lagi trending sekarang. Cover salah satunya dalam satu transaksi.", loading:"Memuat pool live…",
+    vaultH:"Vault", vaultSub:"Premi dan cadangan tinggal di vault program Solana — bukan wallet tim.",
+    polH:"Polis", polSub:"Semua polis yang diawasi agen, dan nasibnya." }
+};
+let lang = "en";
+$("#langBtn").onclick = () => {
+  lang = lang === "en" ? "id" : "en";
+  $("#langBtn").textContent = lang === "en" ? "Bahasa" : "English";
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    if (!el.dataset.en) el.dataset.en = el.textContent;
+    el.textContent = lang === "id" ? (I18N.id[el.dataset.i18n] || el.dataset.en) : el.dataset.en;
+  });
+};
+
+$("#connectBtn").onclick = async () => {
+  const provider = window.solana;
+  if (!provider?.isPhantom) { alert("Phantom wallet not found. Install Phantom and switch it to Devnet to buy cover. You can still browse live pools and the vault."); return; }
+  const resp = await provider.connect();
+  wallet = resp.publicKey;
+  $("#connectBtn").textContent = wallet.toBase58().slice(0, 4) + "…" + wallet.toBase58().slice(-4);
+};
+
+async function loadVault() {
+  const v = await (await fetch("/api/vault")).json();
+  programId = new PublicKey(v.programId);
+  $("#vault").innerHTML = `
+    <div class="stats">
+      <span>Balance <b>${v.vaultBalanceSol.toFixed(3)} SOL</b></span>
+      <span>Cluster <b>${v.cluster}</b></span>
+    </div>
+    <p class="note" style="margin-top:10px">Vault <span class="mono">${v.vault}</span><br>
+    Program <span class="mono">${v.programId}</span><br>
+    <a href="https://explorer.solana.com/address/${v.programId}?cluster=devnet" target="_blank" rel="noopener">View program on Solana Explorer</a></p>`;
+}
+
+async function loadPolicies() {
+  const { policies } = await (await fetch("/api/policies")).json();
+  $("#policies").innerHTML = policies.length ? policies.slice().reverse().map((p) => `
+    <div class="card" style="margin-bottom:12px">
+      <span class="pill ${p.status}">${p.status.toUpperCase()}</span>
+      <b style="margin-left:8px">${p.poolName || "pool"}</b>
+      <div class="stats">
+        <span>Cover <b>${p.coverSol} SOL</b></span>
+        <span>Window <b>${p.windowMinutes / 60}h</b></span>
+        <span>Trigger <b>reserve −${p.reserveDropPct}% · price −${p.priceDropPct}%</b></span>
+      </div>
+      <p class="note mono">buyer ${p.buyer}<br>pool ${p.pool}${p.buyTx ? `<br>buy tx <a href="https://explorer.solana.com/tx/${p.buyTx}?cluster=devnet" target="_blank" rel="noopener">${p.buyTx.slice(0, 20)}…</a>` : ""}${p.claimTx ? `<br>claim tx <a href="https://explorer.solana.com/tx/${p.claimTx}?cluster=devnet" target="_blank" rel="noopener">${p.claimTx.slice(0, 20)}…</a>` : ""}</p>
+    </div>`).join("") : `<p class="note">No policies yet — be the first.</p>`;
+}
+
+async function buyCover(pool, coverSol, windowHours, btn) {
+  if (!wallet) { await $("#connectBtn").onclick(); if (!wallet) return; }
+  btn.disabled = true; btn.textContent = "Signing…";
+  try {
+    const conn = new Connection("https://api.devnet.solana.com", "confirmed");
+    const poolPk = new PublicKey(pool.address);
+    const [vaultPda] = PublicKey.findProgramAddressSync([new TextEncoder().encode("solamat-vault")], programId);
+    const [policyPda] = PublicKey.findProgramAddressSync([new TextEncoder().encode("policy"), wallet.toBuffer(), poolPk.toBuffer()], programId);
+    const cover = BigInt(Math.round(coverSol * 1e9));
+    const data = new DataView(new ArrayBuffer(19));
+    data.setUint8(0, 1); data.setBigUint64(1, cover, true);
+    data.setBigInt64(9, BigInt(windowHours * 3600), true);
+    data.setUint8(17, 80); data.setUint8(18, 70);
+    const ix = new TransactionInstruction({
+      programId,
+      keys: [
+        { pubkey: wallet, isSigner: true, isWritable: true },
+        { pubkey: vaultPda, isSigner: false, isWritable: true },
+        { pubkey: policyPda, isSigner: false, isWritable: true },
+        { pubkey: poolPk, isSigner: false, isWritable: false },
+        { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+      ],
+      data: new Uint8Array(data.buffer),
+    });
+    const tx = new Transaction().add(ix);
+    tx.feePayer = wallet;
+    tx.recentBlockhash = (await conn.getLatestBlockhash()).blockhash;
+    const { signature } = await window.solana.signAndSendTransaction(tx);
+    await conn.confirmTransaction(signature, "confirmed");
+    await fetch("/api/policies", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
+      buyer: wallet.toBase58(), pool: pool.address, poolName: pool.name,
+      coverSol, windowMinutes: windowHours * 60, reserveDropPct: 80, priceDropPct: 70,
+      baselineReserveUsd: pool.reserveUsd, baselinePriceUsd: pool.priceUsd,
+      startedAtMs: Date.now(), buyTx: signature,
+    })});
+    btn.textContent = "Covered ✓";
+    loadPolicies(); loadVault();
+  } catch (e) {
+    btn.disabled = false; btn.textContent = "Buy cover";
+    alert("Transaction failed: " + (e.message || e));
+  }
+}
+
+async function loadPools() {
+  const { pools } = await (await fetch("/api/pools")).json();
+  $("#pools").innerHTML = pools.slice(0, 10).map((p, i) => `
+    <div class="card pool">
+      <div>
+        <div class="name">${p.name}</div>
+        <div class="addr mono">${p.address}</div>
+        <div class="stats">
+          <span>Reserve <b>${fmtUsd(p.reserveUsd)}</b></span>
+          <span>Price <b>$${Number(p.priceUsd).toPrecision(3)}</b></span>
+          <span>5m ${pct(p.priceChangeM5)}</span>
+          <span>1h ${pct(p.priceChangeH1)}</span>
+          <span>Trades 5m <b>${p.buysM5} buys / ${p.sellsM5} sells</b></span>
+        </div>
+        <div class="buybox" id="buy-${i}">
+          <div class="row">
+            <div><label>Cover (SOL)</label><input type="number" id="cover-${i}" value="0.5" min="0.1" step="0.1"></div>
+            <div><label>Window</label><select id="win-${i}"><option value="1">1 hour</option><option value="24" selected>24 hours</option><option value="168">7 days</option></select></div>
+            <button id="go-${i}">Buy cover</button>
+          </div>
+          <p class="note" id="prem-${i}"></p>
+        </div>
+      </div>
+      <button class="ghost" id="toggle-${i}">Cover this pool</button>
+    </div>`).join("");
+  pools.slice(0, 10).forEach((p, i) => {
+    const prem = () => { const c = Number(document.querySelector(`#cover-${i}`).value || 0);
+      document.querySelector(`#prem-${i}`).textContent = `Premium ${(c / 10).toFixed(3)} SOL → vault. If reserve collapses ≥80% with price ≥70% and sells dominating inside the window, you receive ${c} SOL automatically.`; };
+    document.querySelector(`#toggle-${i}`).onclick = () => { document.querySelector(`#buy-${i}`).classList.toggle("open"); prem(); };
+    document.querySelector(`#cover-${i}`).oninput = prem;
+    document.querySelector(`#go-${i}`).onclick = (e) => buyCover(p, Number(document.querySelector(`#cover-${i}`).value), Number(document.querySelector(`#win-${i}`).value), e.target);
+  });
+}
+
+loadVault(); loadPools(); loadPolicies();
+</script>
+</body>
+</html>

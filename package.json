@@ -1,0 +1,21 @@
+{
+  "name": "solamat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SOLamat — parametric rug cover on Solana, powered by CoinGecko API data",
+  "scripts": {
+    "web": "node web/server.mjs",
+    "agent": "node agent/monitor.mjs",
+    "agent:once": "node agent/monitor.mjs --once",
+    "test:trigger": "node agent/trigger.test.mjs",
+    "test:lifecycle": "node client/lifecycle-litesvm.mjs",
+    "proof:devnet": "node client/lifecycle-devnet.mjs"
+  },
+  "dependencies": {
+    "@solana/kit": "^5.0.0"
+  },
+  "devDependencies": {
+    "litesvm": "^1.6.3"
+  }
+}
