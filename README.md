@@ -7,6 +7,8 @@ Built solo for the **Long Tail hackathon** (Solana × CoinGecko API × Superteam
 - Program: [`bHNEGoStSc2DcK6UvWgYPdp7DW4jmNs8S3bQJfpJgQg`](https://explorer.solana.com/address/bHNEGoStSc2DcK6UvWgYPdp7DW4jmNs8S3bQJfpJgQg?cluster=devnet)
 - Vault PDA: `Ca7b6rXcXiqw2PBxXP3y2MMVQ4ciV3RcYj8sRwoDs8go`
 
+![SOLamat app](docs/app-desktop.png)
+
 ## How it works
 
 1. **Pick a pool, choose cover.** Premium is 10% of cover (cover 0.5 SOL for 24h = 0.05 SOL premium), paid into the vault program in one transaction. Your policy — buyer, pool, cover, window, thresholds — is stored on-chain in a policy PDA.
@@ -48,6 +50,12 @@ Every screen that shows this data carries the attribution **"Data by CoinGecko A
 | Live monitored policy (Punch/SOL pool) | [`57qB3Ewd…uci8`](https://explorer.solana.com/tx/57qB3EwdnRPojMTqNuEj5HSpaK4k1hoENWbEg9frbDJaJGGykBysH7QhYABGFMTWBwEEze2hvEoQGFnyEgBLuci8?cluster=devnet) |
 
 Double-claim rejection was verified on devnet and in the LiteSVM lifecycle test.
+
+## Screenshots
+
+| Desktop | Mobile |
+| --- | --- |
+| ![Desktop](docs/app-desktop.png) | ![Mobile](docs/app-mobile.png) |
 
 ## Run it
 
