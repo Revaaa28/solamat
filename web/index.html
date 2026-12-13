@@ -5,39 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SOLamat — Rug cover that pays</title>
 <style>
-  :root{--bg:#0b1220;--card:#131c30;--line:#24314f;--text:#e8eef9;--muted:#93a4c3;--accent:#14f195;--accent2:#9945ff;--warn:#ffb020;--bad:#ff5470}
-  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1d2b52 0,var(--bg) 55%);color:var(--text)}
-  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
-  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-  .logo{font-size:28px;font-weight:800;letter-spacing:-.5px}.logo span{color:var(--accent)}
-  .tag{color:var(--muted);margin-top:2px}
-  button{background:linear-gradient(90deg,var(--accent2),var(--accent));border:0;color:#06121f;font-weight:700;padding:11px 18px;border-radius:12px;cursor:pointer;font-size:15px}
-  button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
-  button:disabled{opacity:.45;cursor:not-allowed}
-  .hero{margin:34px 0 8px}.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 12px}
-  .hero p{color:var(--muted);font-size:17px;max-width:720px;line-height:1.55}
-  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:26px 0}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-  .steps b{color:var(--accent)} .steps p{color:var(--muted);line-height:1.5;margin:8px 0 0}
-  h2{margin:34px 0 6px;font-size:22px}.sub{color:var(--muted);margin:0 0 16px}
-  .pool{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;margin-bottom:12px}
-  .pool .name{font-weight:700;font-size:17px}.pool .addr{color:var(--muted);font-size:12px;word-break:break-all}
-  .stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:6px}
+  :root{--bg:#070b14;--glass:rgba(255,255,255,.045);--line:rgba(255,255,255,.09);--text:#f2f5fb;--muted:#9aa8c7;--accent:#14f195;--accent2:#9945ff;--warn:#ffb020;--bad:#ff5470}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg);overflow-x:hidden}
+  .bgfx{position:fixed;inset:0;z-index:-1;background:
+    radial-gradient(900px 520px at 85% -10%,rgba(153,69,255,.32),transparent 60%),
+    radial-gradient(820px 520px at -10% 22%,rgba(20,241,149,.16),transparent 60%),
+    radial-gradient(700px 500px at 60% 110%,rgba(0,194,255,.12),transparent 60%),var(--bg)}
+  .bgfx::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(900px 600px at 50% 0%,#000 30%,transparent 75%)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px 70px}
+  header{position:sticky;top:14px;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(10,15,28,.72);backdrop-filter:blur(14px)}
+  .logo{font-size:26px;font-weight:800;letter-spacing:-.6px}.logo span{background:linear-gradient(90deg,var(--accent),#00c2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{color:var(--muted);font-size:13px;margin-top:1px}
+  button{background:linear-gradient(92deg,var(--accent2),#00c2ff 55%,var(--accent));border:0;color:#04121f;font-weight:800;padding:11px 20px;border-radius:999px;cursor:pointer;font-size:15px;transition:transform .15s,box-shadow .15s;box-shadow:0 6px 24px rgba(20,241,149,.22)}
+  button:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(20,241,149,.32)}
+  button.ghost{background:var(--glass);color:var(--text);border:1px solid var(--line);box-shadow:none;font-weight:700}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .hero{padding:72px 0 10px;text-align:left}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--muted);font-size:13px;font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .hero h1{font-size:clamp(38px,6vw,64px);line-height:1.04;letter-spacing:-1.6px;margin:22px 0 18px;max-width:900px}
+  .hero h1 .grad{background:linear-gradient(92deg,var(--accent2),#00c2ff,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);font-size:18px;max-width:740px;line-height:1.65;margin:0}
+  .chips{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 6px}
+  .chip{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);border-radius:16px;padding:14px 18px;min-width:170px}
+  .chip .k{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+  .chip .v{font-size:24px;font-weight:800;margin-top:4px}
+  .chip .v small{font-size:14px;color:var(--muted);font-weight:600}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:38px 0 8px}
+  .card{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:22px;backdrop-filter:blur(10px);transition:transform .18s,border-color .18s}
+  .card:hover{transform:translateY(-3px);border-color:rgba(20,241,149,.35)}
+  .stepnum{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#04121f;font-weight:900;font-size:19px;margin-bottom:14px}
+  .steps h3{margin:0 0 8px;font-size:19px}
+  .steps p{color:var(--muted);line-height:1.6;margin:0;font-size:15px}
+  h2{margin:52px 0 6px;font-size:30px;letter-spacing:-.8px}
+  .sub{color:var(--muted);margin:0 0 20px;font-size:16px}
+  .pool{display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:start;margin-bottom:14px}
+  .pool .name{font-weight:800;font-size:19px;letter-spacing:-.3px}
+  .pool .addr{color:var(--muted);font-size:12px;word-break:break-all;margin-top:2px}
+  .stats{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:12px}
   .stats b{color:var(--text)} .up{color:var(--accent)} .down{color:var(--bad)}
-  .buybox{display:none;margin-top:14px;border-top:1px dashed var(--line);padding-top:14px}
+  .ratio{margin-top:14px;max-width:520px}
+  .ratio .bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:rgba(255,84,112,.55)}
+  .ratio .bar i{display:block;height:100%;background:linear-gradient(90deg,#00c2ff,var(--accent))}
+  .ratio .lbl{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+  .buybox{display:none;margin-top:16px;border-top:1px dashed var(--line);padding-top:16px}
   .buybox.open{display:block}
   .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
-  label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
-  input,select{background:#0d1628;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font-size:15px;width:150px}
-  .note{color:var(--muted);font-size:13px;line-height:1.5}
+  label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px;font-weight:600}
+  input,select{background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 13px;font-size:15px;width:150px}
+  .note{color:var(--muted);font-size:13px;line-height:1.6}
   .attr{color:var(--muted);font-size:12px;margin-top:10px}
-  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
-  .pill.active{background:#123526;color:var(--accent)} .pill.claimed{background:#3a2b10;color:var(--warn)} .pill.expired{background:#2a2438;color:var(--muted)}
+  .pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.06em}
+  .pill.active{background:rgba(20,241,149,.15);color:var(--accent)} .pill.claimed{background:rgba(255,176,32,.15);color:var(--warn)} .pill.expired{background:rgba(255,255,255,.08);color:var(--muted)}
   a{color:var(--accent)} .mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
-  footer{margin-top:44px;color:var(--muted);font-size:13px;line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+  footer{margin-top:56px;color:var(--muted);font-size:13px;line-height:1.8;border-top:1px solid var(--line);padding-top:22px}
+  @media(max-width:640px){.pool{grid-template-columns:1fr}.hero{padding-top:44px}.chip{min-width:140px;flex:1}}
 </style>
 </head>
 <body>
+<div class="bgfx"></div>
 <div class="wrap">
   <header>
     <div>
@@ -51,14 +80,21 @@
   </header>
 
   <section class="hero">
-    <h1 data-i18n="h1">Buy a memecoin. If it rugs, you get paid — no claim form, no begging.</h1>
+    <span class="eyebrow"><span class="dot"></span> Live on Solana devnet · Agent watching</span>
+    <h1><span data-i18n="h1a">Buy a memecoin. If it rugs,</span> <span class="grad" data-i18n="h1b">you get paid.</span></h1>
     <p data-i18n="heroP">SOLamat is parametric rug insurance on Solana. You pay a small premium into an on-chain vault. A monitoring agent watches your pool through the CoinGecko API around the clock. If liquidity, price and sell pressure collapse together — a real rug, not a dip — the vault pays your cover straight to your wallet.</p>
+    <div class="chips">
+      <div class="chip"><div class="k">Vault balance</div><div class="v" id="chipVault">— <small>SOL</small></div></div>
+      <div class="chip"><div class="k">Premium</div><div class="v">10% <small>of cover</small></div></div>
+      <div class="chip"><div class="k">Trigger</div><div class="v">3 legs <small>or nothing</small></div></div>
+      <div class="chip"><div class="k">Payout</div><div class="v">Auto <small>no claim form</small></div></div>
+    </div>
   </section>
 
   <section class="steps">
-    <div class="card"><b>1.</b> <span data-i18n="s1t">Pick a pool, choose cover</span><p data-i18n="s1p">Premium is 10% of cover. Cover 0.5 SOL for 24 hours costs 0.05 SOL, paid into the vault program on Solana.</p></div>
-    <div class="card"><b>2.</b> <span data-i18n="s2t">Agent watches CoinGecko data</span><p data-i18n="s2p">Reserve, price and trade flow are checked every minute against the baseline captured when your policy started.</p></div>
-    <div class="card"><b>3.</b> <span data-i18n="s3t">Rug = automatic payout</span><p data-i18n="s3p">Reserve −80% AND price −70% AND sells dominating trades, all inside your window. All three, or no payout — a normal dump can't fake it.</p></div>
+    <div class="card"><div class="stepnum">1</div><h3 data-i18n="s1t">Pick a pool, choose cover</h3><p data-i18n="s1p">Premium is 10% of cover. Cover 0.5 SOL for 24 hours costs 0.05 SOL, paid into the vault program on Solana.</p></div>
+    <div class="card"><div class="stepnum">2</div><h3 data-i18n="s2t">Agent watches CoinGecko data</h3><p data-i18n="s2p">Reserve, price and trade flow are checked every minute against the baseline captured when your policy started.</p></div>
+    <div class="card"><div class="stepnum">3</div><h3 data-i18n="s3t">Rug = automatic payout</h3><p data-i18n="s3p">Reserve −80% AND price −70% AND sells dominating trades, all inside your window. All three, or no payout — a normal dump can't fake it.</p></div>
   </section>
 
   <h2 data-i18n="poolsH">Live Solana pools</h2>
@@ -92,7 +128,7 @@ const pct = (n) => n == null ? "—" : `<span class="${n >= 0 ? "up" : "down"}">
 let wallet = null, programId = null;
 
 const I18N = {
-  id: { tag:"Asuransi rug yang membayar. Otomatis.", connect:"Sambungkan wallet", h1:"Beli memecoin. Kalau rug, kamu dibayar — tanpa formulir klaim, tanpa mengemis.",
+  id: { tag:"Asuransi rug yang membayar. Otomatis.", connect:"Sambungkan wallet", h1a:"Beli memecoin. Kalau rug,", h1b:"kamu dibayar.",
     heroP:"SOLamat adalah asuransi rug parametrik di Solana. Kamu bayar premi kecil ke vault on-chain. Agen pemantau mengawasi pool-mu lewat CoinGecko API 24 jam. Kalau likuiditas, harga, dan tekanan jual runtuh bersamaan — rug beneran, bukan koreksi biasa — vault membayar cover langsung ke wallet-mu.",
     s1t:"Pilih pool, tentukan cover", s1p:"Premi 10% dari cover. Cover 0,5 SOL selama 24 jam biayanya 0,05 SOL, masuk ke program vault di Solana.",
     s2t:"Agen mengawasi data CoinGecko", s2p:"Reserve, harga, dan arus transaksi dicek tiap menit terhadap baseline saat polis dimulai.",
@@ -122,6 +158,7 @@ $("#connectBtn").onclick = async () => {
 async function loadVault() {
   const v = await (await fetch("/api/vault")).json();
   programId = v.programId;
+  document.querySelector("#chipVault").innerHTML = v.vaultBalanceSol.toFixed(3) + " <small>SOL</small>";
   $("#vault").innerHTML = `
     <div class="stats">
       <span>Balance <b>${v.vaultBalanceSol.toFixed(3)} SOL</b></span>
@@ -215,6 +252,8 @@ async function loadPools() {
           <span>1h ${pct(p.priceChangeH1)}</span>
           <span>Trades 5m <b>${p.buysM5} buys / ${p.sellsM5} sells</b></span>
         </div>
+        <div class="ratio"><div class="bar"><i style="width:${(p.buysM5 + p.sellsM5) ? Math.round(100 * p.buysM5 / (p.buysM5 + p.sellsM5)) : 50}%"></i></div>
+        <div class="lbl"><span>buy pressure</span><span>sell pressure</span></div></div>
         <div class="buybox" id="buy-${i}">
           <div class="row">
             <div><label>Cover (SOL)</label><input type="number" id="cover-${i}" value="0.5" min="0.1" step="0.1"></div>
