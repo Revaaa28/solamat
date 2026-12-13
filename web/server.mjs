@@ -122,8 +122,20 @@ const server = createServer(async (req, res) => {
   }
 });
 
+async function warmPools() {
+  try {
+    const d = await cgGet("/api/v3/onchain/networks/solana/trending_pools?page=1");
+    poolsCache = { at: Date.now(), data: { pools: d.data.map(poolView), attribution: "Data by CoinGecko API" } };
+    console.log("pools cache warmed");
+  } catch (e) {
+    console.log("pools warm failed, retrying in 30s:", e.message);
+    setTimeout(warmPools, 30_000);
+  }
+}
+
 server.listen(PORT, async () => {
   console.log(`SOLamat web on :${PORT} (rpc ${RPC_URL})`);
+  warmPools();
   if (process.env.RUN_AGENT === "1") {
     const { startAgent } = await import("../agent/monitor.mjs");
     startAgent();
