@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: solamat
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node web/server.mjs
+    envVars:
+      - key: RPC_URL
+        value: https://api.devnet.solana.com
+      - key: PROGRAM_ID
+        value: bHNEGoStSc2DcK6UvWgYPdp7DW4jmNs8S3bQJfpJgQg
