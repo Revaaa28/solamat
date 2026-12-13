@@ -34,12 +34,14 @@ async function cgGet(path) {
     const gtPath = path.replace("/api/v3/onchain", "/api/v2");
     const res = await fetch(`https://api.geckoterminal.com${gtPath}`, {
       headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(12_000),
     });
     if (!res.ok) throw new Error(`GeckoTerminal ${res.status}`);
     return res.json();
   }
   const res = await fetch(`https://pro-api.coingecko.com${path}`, {
     headers: { "x-cg-pro-api-key": key, accept: "application/json" },
+    signal: AbortSignal.timeout(12_000),
   });
   if (!res.ok) throw new Error(`CoinGecko ${res.status}`);
   return res.json();
@@ -61,6 +63,7 @@ function poolView(p) {
   };
 }
 
+let poolsCache = { at: 0, data: null };
 const json = (res, code, obj) => {
   res.writeHead(code, { "content-type": "application/json" });
   res.end(JSON.stringify(obj));
@@ -74,8 +77,17 @@ const server = createServer(async (req, res) => {
       return res.end(readFileSync(PAGE));
     }
     if (url.pathname === "/api/pools") {
-      const d = await cgGet("/api/v3/onchain/networks/solana/trending_pools?page=1");
-      return json(res, 200, { pools: d.data.map(poolView), attribution: "Data by CoinGecko API" });
+      if (poolsCache.data && Date.now() - poolsCache.at < 60_000) {
+        return json(res, 200, poolsCache.data);
+      }
+      try {
+        const d = await cgGet("/api/v3/onchain/networks/solana/trending_pools?page=1");
+        poolsCache = { at: Date.now(), data: { pools: d.data.map(poolView), attribution: "Data by CoinGecko API" } };
+        return json(res, 200, poolsCache.data);
+      } catch (e) {
+        if (poolsCache.data) return json(res, 200, poolsCache.data); // stale beats blank
+        throw e;
+      }
     }
     if (url.pathname.startsWith("/api/pool/")) {
       const addr = url.pathname.split("/")[3];

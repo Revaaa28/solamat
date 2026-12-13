@@ -193,7 +193,16 @@ async function buyCover(pool, coverSol, windowHours, btn) {
 }
 
 async function loadPools() {
-  const { pools } = await (await fetch("/api/pools")).json();
+  let pools;
+  try {
+    const r = await fetch("/api/pools");
+    if (!r.ok) throw new Error("pools " + r.status);
+    ({ pools } = await r.json());
+  } catch (e) {
+    document.querySelector("#pools").innerHTML =
+      '<p class="note">Live pools are rate-limited right now. <a href="#" onclick="location.reload();return false">Retry</a> in a minute — vault and policies below are unaffected.</p>';
+    return;
+  }
   $("#pools").innerHTML = pools.slice(0, 10).map((p, i) => `
     <div class="card pool">
       <div>
