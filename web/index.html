@@ -80,8 +80,12 @@
   </footer>
 </div>
 
-<script type="module">
-import { Connection, PublicKey, Transaction, TransactionInstruction, SystemProgram } from "https://esm.sh/@solana/web3.js@1.98.0";
+<script>
+let web3 = null;
+async function loadWeb3() {
+  if (!web3) web3 = await import("https://esm.sh/@solana/web3.js@1.98.0");
+  return web3;
+}
 const $ = (s) => document.querySelector(s);
 const fmtUsd = (n) => "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
 const pct = (n) => n == null ? "—" : `<span class="${n >= 0 ? "up" : "down"}">${n >= 0 ? "+" : ""}${Number(n).toFixed(1)}%</span>`;
@@ -117,7 +121,7 @@ $("#connectBtn").onclick = async () => {
 
 async function loadVault() {
   const v = await (await fetch("/api/vault")).json();
-  programId = new PublicKey(v.programId);
+  programId = v.programId;
   $("#vault").innerHTML = `
     <div class="stats">
       <span>Balance <b>${v.vaultBalanceSol.toFixed(3)} SOL</b></span>
@@ -147,17 +151,19 @@ async function buyCover(pool, coverSol, windowHours, btn) {
   if (!wallet) { await $("#connectBtn").onclick(); if (!wallet) return; }
   btn.disabled = true; btn.textContent = "Signing…";
   try {
+    const { Connection, PublicKey, Transaction, TransactionInstruction, SystemProgram } = await loadWeb3();
+    const programPk = new PublicKey(programId);
     const conn = new Connection("https://api.devnet.solana.com", "confirmed");
     const poolPk = new PublicKey(pool.address);
-    const [vaultPda] = PublicKey.findProgramAddressSync([new TextEncoder().encode("solamat-vault")], programId);
-    const [policyPda] = PublicKey.findProgramAddressSync([new TextEncoder().encode("policy"), wallet.toBuffer(), poolPk.toBuffer()], programId);
+    const [vaultPda] = PublicKey.findProgramAddressSync([new TextEncoder().encode("solamat-vault")], programPk);
+    const [policyPda] = PublicKey.findProgramAddressSync([new TextEncoder().encode("policy"), wallet.toBuffer(), poolPk.toBuffer()], programPk);
     const cover = BigInt(Math.round(coverSol * 1e9));
     const data = new DataView(new ArrayBuffer(19));
     data.setUint8(0, 1); data.setBigUint64(1, cover, true);
     data.setBigInt64(9, BigInt(windowHours * 3600), true);
     data.setUint8(17, 80); data.setUint8(18, 70);
     const ix = new TransactionInstruction({
-      programId,
+      programId: programPk,
       keys: [
         { pubkey: wallet, isSigner: true, isWritable: true },
         { pubkey: vaultPda, isSigner: false, isWritable: true },
